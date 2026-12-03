@@ -171,6 +171,23 @@ let
       VIRTIO_MENU = yes;
       VIRTIO_NET = yes;
       VIRTIO_PCI = yes;
+
+      # Airbus goodies
+      ATA = yes;
+      SATA_AHCI = yes;
+      SCSI_SAS_ATA = yes;
+      SCSI_VIRTIO = yes;
+      VIRTIO_BLK = yes;
+      VIRTIO_INPUT = yes;
+      VIRTIO_IOMMU = yes;
+
+      # This option did only exist until the 6.x series of linux kernel, but was not configurable anyhow
+      #BLK_MQ_VIRTIO = yes;
+
+      # dependencies of Airbus goodies
+      IOMMU_SUPPORT = yes;
+      SCSI = yes;
+      SCSI_SAS_LIBSAS = yes;
     };
     ignoreConfigErrors = false;
   };
