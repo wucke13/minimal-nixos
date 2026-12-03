@@ -195,6 +195,15 @@ let
         VIRTIO_MENU = yes;
         VIRTIO_NET = yes;
         VIRTIO_PCI = yes;
+
+        # make the kernel behave better as a guest
+        HYPERVISOR_GUEST = mkIf hpl.isx86;
+        KVM_GUEST = mkIf hpl.isx86;
+        PARAVIRT = mkIf (hpl.isx86 || hpl.isAarch);
+        # PARAVIRT_SPINLOCKS = yes; # requires `SMP = yes;`
+        VIRTIO = yes;
+        VIRTIO_CONSOLE = yes;
+        X86_X2APIC = mkIf hpl.isx86;
       }
       // (lib.attrsets.optionalAttrs (embedInitramfs != null) {
         INITRAMFS_SOURCE = freeform "${initrd}/initrd.cpio${initrd.passthru.compressorFileExtension}";
