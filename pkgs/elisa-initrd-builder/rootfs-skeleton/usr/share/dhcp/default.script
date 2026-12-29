@@ -1,0 +1,66 @@
+#!/bin/sh
+#
+# SPDX-FileCopyrightText: 2026 wucke13
+#
+# SPDX-License-Identifier: Apache-2.0
+
+#
+### helper functions
+#
+
+# where to store run-time state of DHCP leases
+STATE_DIR=/run/dhcp
+
+# write stdin to a file, creating the necessary directories if missing
+write-to-file(){
+  mkdir -p -- "${1%/*}"
+  cat > "$1"
+}
+
+configure-ip(){
+  local IP_CIDR="$ip/$subnet"
+
+  ip address add "$IP_CIDR" dev "$interface"
+  echo "$IP_CIDR" | write-to-file "$STATE_DIR/$interface/own_ip_addr_cidr"
+
+  ip route add default via "$router" dev "$interface"
+  echo "$router" | write-to-file "$STATE_DIR/$interface/router_ip_addr"
+}
+
+deconfigure-ip(){
+  local FILE="$STATE_DIR/$interface/own_ip_addr_cidr"
+  [ -f "$FILE" ] && ip address delete "$(cat "$FILE")" dev "$interface"
+
+  local FILE="$STATE_DIR/$interface/router_ip_addr"
+  [ -f "$FILE" ] && ip route delete default via "$(cat "$FILE")" dev "$interface"
+}
+
+
+#
+### do something upon receival of an IP address
+#
+
+# These are the environment variables communicated, with example values
+# dns=10.0.2.3
+# serverid=10.0.2.2
+# router=10.0.2.2
+# subnet=255.255.255.0
+# lease=86400
+# ip=10.0.2.15
+# interface=eth0
+
+case "$1" in
+  deconfig)
+    deconfigure-ip
+  ;;
+  renew)
+    echo "renewing $interface accordingly"
+    deconfigure-ip
+    configure-ip
+  ;;
+  bound)
+    echo "configuring $interface accordingly"
+    configure-ip
+  ;;
+
+esac
