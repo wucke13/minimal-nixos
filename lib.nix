@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2024-2025 wucke13
+# SPDX-FileCopyrightText: 2024-2026 wucke13
 #
 # SPDX-License-Identifier: Apache-2.0
 
@@ -82,7 +82,7 @@ let
     in
     if pathExists defaultPath then
       # if `${directory}/configuration.nix` exists, call it directly
-      callNixosSystem (builtins.baseNameOf directory) defaultPath
+      callNixosSystem (baseNameOf directory) defaultPath
     else
       processDir (args // { inherit callNixosSystem recursionDepth; });
 in
