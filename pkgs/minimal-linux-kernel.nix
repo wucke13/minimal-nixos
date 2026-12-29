@@ -5,6 +5,7 @@
 {
   lib,
   stdenv,
+  pkgsBuildBuild,
   buildLinux,
   baseKernel ? linux_latest,
   linux_latest ? throw "`linux_latest` must be passed if `kernelSrc` is not passed!",
@@ -44,13 +45,6 @@ let
     # only use our `structuredExtraConfig`, don't inject stuff from `hostPlatform.linux-kernel.extraConfig`
     enableCommonConfig = false;
     defconfig = "tinyconfig";
-
-    /*
-      A powerpc build does not automagically set KBUILD_IMAGE, but without it, the install script
-      only ever installs vmlinux to $out. When KBUILD_IMAGE is set, the install script works as
-      intended.
-    */
-    extraMakeFlags = lib.lists.optional hpl.isPower "KBUILD_IMAGE=arch/powerpc/boot/${stdenv.hostPlatform.linux-kernel.target}";
 
     structuredExtraConfig = with lib.kernel; {
       # nixos nags about these
@@ -174,5 +168,18 @@ let
     };
     ignoreConfigErrors = false;
   };
+
+  # Avoid cycle between $dev and $out: due to $out also containing an ELF, vmlinux, which contains
+  # debug info, which references $dev, and $dev referenceing $out as well, a cycle is formed. This
+  # breaks the cycle.
+  kernelOut = (buildLinux (buildLinuxArgs // passthroughArgs)).overrideAttrs (old: {
+    nativeBuildInputs = old.nativeBuildInputs ++ [ pkgsBuildBuild.nukeReferences ];
+    postInstall = ''
+      if [ -f $out/vmlinux ]
+      then
+        nuke-refs $out/vmlinux
+      fi
+    '';
+  });
 in
-buildLinux (buildLinuxArgs // passthroughArgs)
+kernelOut

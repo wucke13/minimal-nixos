@@ -50,7 +50,6 @@ let
       usbredirSupport = false;
       xenSupport = false;
       cephSupport = false;
-      glusterfsSupport = false;
       openGLSupport = false;
       rutabagaSupport = false;
       virglSupport = false;
@@ -148,12 +147,6 @@ in
     system.nixos-init.package = lib.mkForce pkgs.nixos-init-no-kernel; # we need to inject bootspec defaults
 
     /*
-      This is an NixOS internal information about the system, closing in kernel and
-      bootloader, and `nixos-init` needs it to work.
-    */
-    boot.bootspec.enable = true;
-
-    /*
       The standalone ramdisk contains a squashfs with the system's
       `my-configuraton.config.system.build.toplevel`. However, at the time when that squashfs is
       mounted, both initrd and kernel are already loaded. Hence it does not make sense to include
@@ -163,11 +156,6 @@ in
     specialisation.squashfs-toplevel.configuration = {
       boot.kernel.enable = false;
       boot.initrd.enable = false;
-
-      # TODO remove this hack once https://github.com/NixOS/nixpkgs/issues/467069 is fixed
-      system.build.kernel.config = {
-        isSet = _: false;
-      };
     };
 
     fileSystems."/" = {
