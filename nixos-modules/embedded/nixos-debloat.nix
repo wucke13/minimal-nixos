@@ -137,7 +137,6 @@ in
     services.lvm.enable = false;
     services.udev.enable = true; # otherwise mount fails due to missing /dev/disk/by-*
     services.userborn.enable = true; # the alternative is a perl activation script
-    system.stateVersion = config.system.nixos.release; # TODO migrate this to standalone ramdisk?
 
     # disable desktop stuff
     fonts.fontconfig.enable = false;

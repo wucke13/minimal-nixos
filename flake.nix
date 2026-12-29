@@ -4,7 +4,7 @@
 
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-utils.url = "github:numtide/flake-utils";
     treefmt-nix.url = "github:numtide/treefmt-nix";
     treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
@@ -127,8 +127,6 @@
                 "linux_6_12"
                 "linux_6_6"
                 "linux_6_1"
-                "linux_5_15"
-                "linux_5_10"
               ];
 
               crossSystem = [

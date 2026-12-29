@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2025 wucke13
+# SPDX-FileCopyrightText: 2025-2026 wucke13
 #
 # SPDX-License-Identifier: Apache-2.0
 
@@ -125,7 +125,7 @@ let
     let
       inherit (lib.strings) optionalString;
       inherit (lib.lists) count;
-      inherit (builtins) any hasAttr toString;
+      inherit (builtins) any hasAttr;
 
       knownArguments = [
         "kernelFile"
@@ -179,7 +179,7 @@ let
         trap cleanup EXIT
 
         UBOOT_RAMDISK_IMAGE=$(mktemp --suffix uInitrd)
-        mkimage -A ${pkgs.stdenv.hostPlatform.linuxArch} -T ramdisk -C none -n uInitrd -d ${args.ramdiskFile} "$UBOOT_RAMDISK_IMAGE"
+        mkimage -A ${pkgs.stdenv.hostPlatform.linuxArch} -T ramdisk -C none -n uInitrd -d ${ramdiskFile} "$UBOOT_RAMDISK_IMAGE"
         SUNXI_FEL_ARGS+=("''${UBOOT_ENV[ramdisk_addr_r]}" "$UBOOT_RAMDISK_IMAGE")
       ''
       + ''

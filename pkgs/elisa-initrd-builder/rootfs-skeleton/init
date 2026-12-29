@@ -1,0 +1,53 @@
+#!/bin/sh
+#
+# SPDX-FileCopyrightText: 2025-2026 wucke13
+#
+# SPDX-License-Identifier: Apache-2.0
+
+
+#
+### collect configuraiton variables
+#
+export HOST='@HOSTNAME@'
+
+
+#
+### setup filesystems
+#
+mount -t devtmpfs none /dev
+mount -t proc procfs /proc
+mount -t sysfs sysfs /sys
+
+
+#
+### setup network
+#
+
+# set hostname
+hostname "$HOST"
+
+# enable `ping`
+echo 0 99999999 > /proc/sys/net/ipv4/ping_group_range
+
+# get DHCP leases
+for INTERFACE_PATH in /sys/class/net/*
+do
+  INTERFACE="${INTERFACE_PATH##*/}"
+  if [ "$INTERFACE" == 'lo' ] || [ "$INTERFACE" == 'sit0' ]
+  then
+    continue
+  else
+    ip link set dev "$INTERFACE" up
+    dhcp -i "$INTERFACE" -R -F -H "$HOST"
+  fi
+done
+
+#
+### launch interactive shell
+#
+echo -e "\033[1mSystem ready, after $(cut -d' ' -f1 /proc/uptime) seconds.\033[0m\n\n"
+while :
+do
+  /bin/sh || true
+  echo -e "\nAttempted to murder the init shell!!1!"
+done
